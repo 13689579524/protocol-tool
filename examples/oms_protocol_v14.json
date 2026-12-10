@@ -1,0 +1,825 @@
+{
+  "meta": {
+    "name": "DMS/OMS 一体机（MCU & SOC）通信协议",
+    "version": "1.4",
+    "transport": "UART",
+    "baud": 115200,
+    "frame_head": "0x02",
+    "frame_tail": "0x03",
+    "checksum": "sum8",
+    "endian": "big",
+    "desc": "标准 UART 8N1，TTL 3.3V/5V。帧结构：Head(0x02) + Length + Code + Data[n] + Checksum + Trail(0x03)。校验和 Sum=(unsigned char)(Length+Code+Data[0]+...+Data[n-1])。"
+  },
+  "enums": [
+    {
+      "name": "door_status",
+      "desc": "车门状态",
+      "values": [
+        {
+          "value": "0",
+          "label": "关",
+          "desc": ""
+        },
+        {
+          "value": "1",
+          "label": "开",
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "name": "seatbelt_status",
+      "desc": "安全带佩戴状态",
+      "values": [
+        {
+          "value": "0",
+          "label": "佩戴正确",
+          "desc": ""
+        },
+        {
+          "value": "1",
+          "label": "佩戴错误",
+          "desc": ""
+        },
+        {
+          "value": "2",
+          "label": "未知/检测中",
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "name": "selfcheck_status",
+      "desc": "SOC 自检状态",
+      "values": [
+        {
+          "value": "0x01",
+          "label": "Fault",
+          "desc": "故障"
+        },
+        {
+          "value": "0x02",
+          "label": "Init",
+          "desc": "初始化"
+        },
+        {
+          "value": "0x03",
+          "label": "Active",
+          "desc": "工作"
+        },
+        {
+          "value": "0x04",
+          "label": "CamBlock_Algo",
+          "desc": "摄像头遮挡"
+        },
+        {
+          "value": "0x0A",
+          "label": "Standby",
+          "desc": "待机"
+        }
+      ]
+    },
+    {
+      "name": "target_type",
+      "desc": "产品类别",
+      "values": [
+        {
+          "value": "0",
+          "label": "DMS",
+          "desc": ""
+        },
+        {
+          "value": "1",
+          "label": "OMS1",
+          "desc": "前排"
+        },
+        {
+          "value": "2",
+          "label": "OMS2",
+          "desc": "后排"
+        },
+        {
+          "value": "3",
+          "label": "OMS3",
+          "desc": "后排"
+        }
+      ]
+    },
+    {
+      "name": "children_exist",
+      "desc": "儿童遗留提醒",
+      "values": [
+        {
+          "value": "0",
+          "label": "无",
+          "desc": ""
+        },
+        {
+          "value": "1",
+          "label": "有",
+          "desc": "儿童遗留"
+        }
+      ]
+    },
+    {
+      "name": "occupant_verify",
+      "desc": "真伪人类别",
+      "values": [
+        {
+          "value": "0",
+          "label": "无效",
+          "desc": ""
+        },
+        {
+          "value": "1",
+          "label": "真人",
+          "desc": ""
+        },
+        {
+          "value": "2",
+          "label": "假人",
+          "desc": ""
+        },
+        {
+          "value": "3",
+          "label": "保留",
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "name": "pose_risk",
+      "desc": "乘客姿态风险",
+      "values": [
+        {
+          "value": "0",
+          "label": "未知",
+          "desc": ""
+        },
+        {
+          "value": "1",
+          "label": "无风险",
+          "desc": ""
+        },
+        {
+          "value": "2",
+          "label": "姿态异常",
+          "desc": ""
+        },
+        {
+          "value": "3",
+          "label": "儿童安全座椅",
+          "desc": ""
+        }
+      ]
+    }
+  ],
+  "frames": [
+    {
+      "name": "VEHICLE_INFO",
+      "code": "0x10",
+      "direction": "MCU_TO_SOC",
+      "period_ms": 50,
+      "desc": "车身信息：MCU 上电后若收到 SOC 版本信号，进入工作模式，以 50ms 周期发送。",
+      "fields": [
+        {
+          "name": "speed",
+          "byte_offset": 0,
+          "bit_start": 0,
+          "bit_width": 16,
+          "type": "uint16",
+          "unit": "",
+          "desc": "车速（Data0 高字节，Data1 低字节）"
+        },
+        {
+          "name": "steer_angle",
+          "byte_offset": 2,
+          "bit_start": 0,
+          "bit_width": 16,
+          "type": "int16",
+          "unit": "",
+          "desc": "方向盘转角（Data2 高字节，Data3 低字节）"
+        },
+        {
+          "name": "cardoor_left_front",
+          "byte_offset": 4,
+          "bit_start": 0,
+          "bit_width": 2,
+          "type": "uint8",
+          "enum_ref": "door_status",
+          "desc": "左前门"
+        },
+        {
+          "name": "cardoor_right_front",
+          "byte_offset": 4,
+          "bit_start": 2,
+          "bit_width": 2,
+          "type": "uint8",
+          "enum_ref": "door_status",
+          "desc": "右前门"
+        },
+        {
+          "name": "cardoor_left_rear",
+          "byte_offset": 4,
+          "bit_start": 4,
+          "bit_width": 2,
+          "type": "uint8",
+          "enum_ref": "door_status",
+          "desc": "左后门"
+        },
+        {
+          "name": "cardoor_right_rear",
+          "byte_offset": 4,
+          "bit_start": 6,
+          "bit_width": 2,
+          "type": "uint8",
+          "enum_ref": "door_status",
+          "desc": "右后门"
+        },
+        {
+          "name": "turn",
+          "byte_offset": 5,
+          "bit_start": 0,
+          "bit_width": 3,
+          "type": "uint8",
+          "desc": "转向灯状态"
+        },
+        {
+          "name": "can_fault",
+          "byte_offset": 5,
+          "bit_start": 3,
+          "bit_width": 1,
+          "type": "uint8",
+          "desc": "CAN 故障信息"
+        },
+        {
+          "name": "driver_seat",
+          "byte_offset": 5,
+          "bit_start": 4,
+          "bit_width": 4,
+          "type": "uint8",
+          "desc": "主驾座椅状态"
+        },
+        {
+          "name": "acc_status",
+          "byte_offset": 6,
+          "bit_start": 0,
+          "bit_width": 2,
+          "type": "uint8",
+          "desc": "ACC 状态"
+        },
+        {
+          "name": "safety_belt",
+          "byte_offset": 6,
+          "bit_start": 2,
+          "bit_width": 2,
+          "type": "uint8",
+          "enum_ref": "seatbelt_status",
+          "desc": "主驾安全带"
+        },
+        {
+          "name": "gear_status",
+          "byte_offset": 6,
+          "bit_start": 4,
+          "bit_width": 2,
+          "type": "uint8",
+          "desc": "档位"
+        },
+        {
+          "name": "ldw_status",
+          "byte_offset": 6,
+          "bit_start": 6,
+          "bit_width": 2,
+          "type": "uint8",
+          "desc": "车道偏离预警 LDW"
+        },
+        {
+          "name": "steering_wheel_rotation_speed",
+          "byte_offset": 7,
+          "bit_start": 0,
+          "bit_width": 8,
+          "type": "uint8",
+          "desc": "方向盘旋转速度"
+        },
+        {
+          "name": "sdk_selection",
+          "byte_offset": 8,
+          "bit_start": 0,
+          "bit_width": 2,
+          "type": "uint8",
+          "desc": "SDK 选择"
+        },
+        {
+          "name": "mirror",
+          "byte_offset": 8,
+          "bit_start": 2,
+          "bit_width": 1,
+          "type": "uint8",
+          "desc": "左右镜像"
+        },
+        {
+          "name": "flip",
+          "byte_offset": 8,
+          "bit_start": 3,
+          "bit_width": 1,
+          "type": "uint8",
+          "desc": "上下翻转"
+        },
+        {
+          "name": "target_type",
+          "byte_offset": 8,
+          "bit_start": 4,
+          "bit_width": 3,
+          "type": "uint8",
+          "enum_ref": "target_type",
+          "desc": "目标/产品类别"
+        },
+        {
+          "name": "driving_mode",
+          "byte_offset": 8,
+          "bit_start": 7,
+          "bit_width": 1,
+          "type": "uint8",
+          "desc": "驾驶模式"
+        },
+        {
+          "name": "window_open_type",
+          "byte_offset": 9,
+          "bit_start": 0,
+          "bit_width": 4,
+          "type": "uint8",
+          "desc": "门窗开度类型"
+        },
+        {
+          "name": "passenger_seatbelt",
+          "byte_offset": 9,
+          "bit_start": 4,
+          "bit_width": 2,
+          "type": "uint8",
+          "enum_ref": "seatbelt_status",
+          "desc": "副驾安全带"
+        },
+        {
+          "name": "trunk_door",
+          "byte_offset": 9,
+          "bit_start": 6,
+          "bit_width": 1,
+          "type": "uint8",
+          "enum_ref": "door_status",
+          "desc": "后备箱门状态"
+        },
+        {
+          "name": "key_alarm_status",
+          "byte_offset": 9,
+          "bit_start": 7,
+          "bit_width": 1,
+          "type": "uint8",
+          "desc": "锁车信号"
+        },
+        {
+          "name": "window_open_value",
+          "byte_offset": 10,
+          "bit_start": 0,
+          "bit_width": 8,
+          "type": "uint8",
+          "unit": "%",
+          "desc": "车窗开度值占比"
+        },
+        {
+          "name": "passenger_classification_status",
+          "byte_offset": 11,
+          "bit_start": 0,
+          "bit_width": 3,
+          "type": "uint8",
+          "variant": "front",
+          "desc": "副驾乘员信息"
+        },
+        {
+          "name": "passenger_classification_valid",
+          "byte_offset": 11,
+          "bit_start": 3,
+          "bit_width": 1,
+          "type": "uint8",
+          "variant": "front",
+          "desc": "副驾乘员信息有效性"
+        },
+        {
+          "name": "driver_classification_status",
+          "byte_offset": 11,
+          "bit_start": 4,
+          "bit_width": 3,
+          "type": "uint8",
+          "variant": "front",
+          "desc": "主驾乘员信息"
+        },
+        {
+          "name": "driver_classification_valid",
+          "byte_offset": 11,
+          "bit_start": 7,
+          "bit_width": 1,
+          "type": "uint8",
+          "variant": "front",
+          "desc": "主驾乘员信息有效性"
+        },
+        {
+          "name": "dsm_data_hi_nib",
+          "byte_offset": 12,
+          "bit_start": 0,
+          "bit_width": 4,
+          "type": "uint8",
+          "variant": "front",
+          "desc": "座椅调节数据高4位"
+        },
+        {
+          "name": "dsm_data_type",
+          "byte_offset": 12,
+          "bit_start": 4,
+          "bit_width": 4,
+          "type": "uint8",
+          "variant": "front",
+          "desc": "座椅调节数据类型"
+        },
+        {
+          "name": "dsm_data_lo_byte",
+          "byte_offset": 13,
+          "bit_start": 0,
+          "bit_width": 8,
+          "type": "uint8",
+          "variant": "front",
+          "desc": "座椅调节数据低8位"
+        },
+        {
+          "name": "rr_seat_occupancy",
+          "byte_offset": 11,
+          "bit_start": 0,
+          "bit_width": 1,
+          "type": "uint8",
+          "variant": "back",
+          "desc": "右后座位就坐状态"
+        },
+        {
+          "name": "rmr_seat_occupancy",
+          "byte_offset": 11,
+          "bit_start": 1,
+          "bit_width": 1,
+          "type": "uint8",
+          "variant": "back",
+          "desc": "右中后座位就坐状态"
+        },
+        {
+          "name": "rml_seat_occupancy",
+          "byte_offset": 11,
+          "bit_start": 2,
+          "bit_width": 1,
+          "type": "uint8",
+          "variant": "back",
+          "desc": "左中后座位就坐状态"
+        },
+        {
+          "name": "rl_seat_occupancy",
+          "byte_offset": 11,
+          "bit_start": 3,
+          "bit_width": 1,
+          "type": "uint8",
+          "variant": "back",
+          "desc": "左后座位就坐状态"
+        },
+        {
+          "name": "rr_belt",
+          "byte_offset": 11,
+          "bit_start": 4,
+          "bit_width": 1,
+          "type": "uint8",
+          "variant": "back",
+          "desc": "右后安全带状态"
+        },
+        {
+          "name": "rmr_belt",
+          "byte_offset": 11,
+          "bit_start": 5,
+          "bit_width": 1,
+          "type": "uint8",
+          "variant": "back",
+          "desc": "右中后安全带状态"
+        },
+        {
+          "name": "rml_belt",
+          "byte_offset": 11,
+          "bit_start": 6,
+          "bit_width": 1,
+          "type": "uint8",
+          "variant": "back",
+          "desc": "左中后安全带状态"
+        },
+        {
+          "name": "rl_belt",
+          "byte_offset": 11,
+          "bit_start": 7,
+          "bit_width": 1,
+          "type": "uint8",
+          "variant": "back",
+          "desc": "左后安全带状态"
+        },
+        {
+          "name": "reserved_12_13",
+          "byte_offset": 12,
+          "bit_start": 0,
+          "bit_width": 16,
+          "type": "uint16",
+          "variant": "back",
+          "desc": "后排：Data12~13 预留"
+        }
+      ],
+      "composites": [
+        {
+          "name": "dsm_data_value",
+          "parts": [
+            {
+              "field": "dsm_data_hi_nib",
+              "shift": 8
+            },
+            {
+              "field": "dsm_data_lo_byte",
+              "shift": 0
+            }
+          ],
+          "desc": "座椅调节数据值（12 位：高位半字节在 Data12 低4位，低字节在 Data13）"
+        }
+      ]
+    },
+    {
+      "name": "WORK_INFO",
+      "code": "0xF0",
+      "direction": "SOC_TO_MCU",
+      "period_ms": 50,
+      "desc": "SOC 工作状态：上电后收到 VEHICLE_INFO(0x10) 帧，以 50ms 周期发送。",
+      "fields": [
+        {
+          "name": "selfcheck",
+          "byte_offset": 0,
+          "bit_start": 0,
+          "bit_width": 4,
+          "type": "uint8",
+          "enum_ref": "selfcheck_status",
+          "desc": "SOC 自检状态"
+        },
+        {
+          "name": "target_type",
+          "byte_offset": 0,
+          "bit_start": 4,
+          "bit_width": 3,
+          "type": "uint8",
+          "enum_ref": "target_type",
+          "desc": "产品类别"
+        },
+        {
+          "name": "soc_time_sync",
+          "byte_offset": 0,
+          "bit_start": 7,
+          "bit_width": 1,
+          "type": "uint8",
+          "desc": "SOC 时间同步状态"
+        },
+        {
+          "name": "soc_temp",
+          "byte_offset": 1,
+          "bit_start": 0,
+          "bit_width": 8,
+          "type": "int8",
+          "scale": 1.0,
+          "offset": -60.0,
+          "unit": "℃",
+          "desc": "SOC 温度，实际℃ = 字节值 - 60"
+        },
+        {
+          "name": "reserved",
+          "byte_offset": 2,
+          "bit_start": 0,
+          "bit_width": 1,
+          "type": "uint8",
+          "desc": "保留"
+        },
+        {
+          "name": "mirror_status",
+          "byte_offset": 2,
+          "bit_start": 1,
+          "bit_width": 1,
+          "type": "uint8",
+          "desc": "当前图像左右镜像状态"
+        },
+        {
+          "name": "flip_status",
+          "byte_offset": 2,
+          "bit_start": 2,
+          "bit_width": 1,
+          "type": "uint8",
+          "desc": "当前图像上下翻转状态"
+        },
+        {
+          "name": "isp_init",
+          "byte_offset": 2,
+          "bit_start": 3,
+          "bit_width": 1,
+          "type": "uint8",
+          "desc": "ISP 初始化状态"
+        },
+        {
+          "name": "dms_ctrl_init",
+          "byte_offset": 2,
+          "bit_start": 4,
+          "bit_width": 1,
+          "type": "uint8",
+          "desc": "DMS 控制器初始化状态"
+        },
+        {
+          "name": "sensor_selfcheck",
+          "byte_offset": 2,
+          "bit_start": 5,
+          "bit_width": 1,
+          "type": "uint8",
+          "desc": "图像传感器自检状态"
+        },
+        {
+          "name": "sensor_image_empty",
+          "byte_offset": 2,
+          "bit_start": 6,
+          "bit_width": 1,
+          "type": "uint8",
+          "desc": "视频流图像状态"
+        },
+        {
+          "name": "sensor_stream_recv",
+          "byte_offset": 2,
+          "bit_start": 7,
+          "bit_width": 1,
+          "type": "uint8",
+          "desc": "图像传感器视频流状态"
+        },
+        {
+          "name": "oms1_adult_num",
+          "byte_offset": 3,
+          "bit_start": 0,
+          "bit_width": 2,
+          "type": "uint8",
+          "variant": "front",
+          "desc": "oms1 成人数量 (0~3)"
+        },
+        {
+          "name": "drv_occupant_size",
+          "byte_offset": 3,
+          "bit_start": 2,
+          "bit_width": 2,
+          "type": "uint8",
+          "variant": "front",
+          "desc": "驾驶员体型分类 (0:小个子/儿童 1:中等 2:大个子 3:未知)"
+        },
+        {
+          "name": "driver_seatbelt",
+          "byte_offset": 3,
+          "bit_start": 4,
+          "bit_width": 2,
+          "type": "uint8",
+          "enum_ref": "seatbelt_status",
+          "variant": "front",
+          "desc": "驾驶员安全带佩戴状态"
+        },
+        {
+          "name": "drv_presence",
+          "byte_offset": 3,
+          "bit_start": 6,
+          "bit_width": 1,
+          "type": "uint8",
+          "variant": "front",
+          "desc": "驾驶员在位 (0:无人 1:有人)"
+        },
+        {
+          "name": "oms23_child_number",
+          "byte_offset": 3,
+          "bit_start": 0,
+          "bit_width": 3,
+          "type": "uint8",
+          "variant": "back",
+          "desc": "后排儿童数量 (0~7)"
+        },
+        {
+          "name": "oms23_adult_number",
+          "byte_offset": 3,
+          "bit_start": 3,
+          "bit_width": 2,
+          "type": "uint8",
+          "variant": "back",
+          "desc": "后排成人数量 (0~3)"
+        },
+        {
+          "name": "oms23_cpd_switch_status",
+          "byte_offset": 3,
+          "bit_start": 5,
+          "bit_width": 1,
+          "type": "uint8",
+          "variant": "back",
+          "desc": "Oms23Cpd 开关状态"
+        },
+        {
+          "name": "data3_reserved",
+          "byte_offset": 3,
+          "bit_start": 6,
+          "bit_width": 1,
+          "type": "uint8",
+          "variant": "back",
+          "desc": "保留"
+        },
+        {
+          "name": "children_exist",
+          "byte_offset": 3,
+          "bit_start": 7,
+          "bit_width": 1,
+          "type": "uint8",
+          "enum_ref": "children_exist",
+          "desc": "儿童遗留提醒"
+        },
+        {
+          "name": "oms1_child_num",
+          "byte_offset": 4,
+          "bit_start": 0,
+          "bit_width": 2,
+          "type": "uint8",
+          "variant": "front",
+          "desc": "oms1 儿童数量 (0~3)"
+        },
+        {
+          "name": "psg_occupant_size",
+          "byte_offset": 4,
+          "bit_start": 2,
+          "bit_width": 2,
+          "type": "uint8",
+          "variant": "front",
+          "desc": "副驾乘客体型分类"
+        },
+        {
+          "name": "psg_pose_risk",
+          "byte_offset": 4,
+          "bit_start": 4,
+          "bit_width": 3,
+          "type": "uint8",
+          "enum_ref": "pose_risk",
+          "variant": "front",
+          "desc": "副驾乘客姿态风险"
+        },
+        {
+          "name": "psg_presence",
+          "byte_offset": 4,
+          "bit_start": 7,
+          "bit_width": 1,
+          "type": "uint8",
+          "variant": "front",
+          "desc": "副驾乘客是否存在"
+        },
+        {
+          "name": "data4_reserved",
+          "byte_offset": 4,
+          "bit_start": 0,
+          "bit_width": 8,
+          "type": "uint8",
+          "variant": "back",
+          "desc": "后排：Data4 保留"
+        },
+        {
+          "name": "obj_type",
+          "byte_offset": 5,
+          "bit_start": 0,
+          "bit_width": 2,
+          "type": "uint8",
+          "enum_ref": "occupant_verify",
+          "variant": "front",
+          "desc": "真伪人类别"
+        },
+        {
+          "name": "reserved2",
+          "byte_offset": 5,
+          "bit_start": 2,
+          "bit_width": 6,
+          "type": "uint8",
+          "variant": "front",
+          "desc": "保留，固定 0"
+        },
+        {
+          "name": "data5_reserved",
+          "byte_offset": 5,
+          "bit_start": 0,
+          "bit_width": 8,
+          "type": "uint8",
+          "variant": "back",
+          "desc": "后排：Data5 保留"
+        },
+        {
+          "name": "test",
+          "byte_offset": 6,
+          "bit_start": 0,
+          "bit_width": 8,
+          "type": "uint8",
+          "desc": "测试"
+        }
+      ]
+    }
+  ]
+}

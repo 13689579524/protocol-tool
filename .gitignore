@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+.DS_Store
+*.log
+*.bak
+
+# 生成产物（可随时重新生成）
+examples/generated/
